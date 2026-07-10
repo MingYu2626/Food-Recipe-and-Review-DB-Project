@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} — Food Recipe Search{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align:center; padding: 3rem 1.5rem;">
+  <h2 style="margin-top:0; font-size: 2.5rem;">{{ code }}</h2>
+  <p class="muted">{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('home') }}">← Back to home</a></p>
+</div>
+{% endblock %}

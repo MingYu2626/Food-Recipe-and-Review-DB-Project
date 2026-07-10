@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Food Recipe Search{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="site">
+  <div class="row">
+    <h1><a href="{{ url_for('home') }}">Food Recipe Search</a></h1>
+    <nav>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('search') }}">Search</a>
+      <a href="{{ url_for('ingredients') }}">
+        Ingredients{% if cart_size %} ({{ cart_size }}){% endif %}
+      </a>
+      <a href="{{ url_for('popular') }}">Popular</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% with msgs = get_flashed_messages() %}
+    {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  {# Cart bar — visible whenever the user has built up an ingredient list #}
+  {% if cart_items %}
+    <div class="cart">
+      <div class="cart-row">
+        <strong>Your ingredients ({{ cart_size }}):</strong>
+        {% for it in cart_items %}
+          <span class="chip">
+            {{ it.ingredient_name }}
+            <form method="post" action="{{ url_for('ingredients_remove') }}">
+              <input type="hidden" name="ingredient_id" value="{{ it.ingredient_id }}">
+              <input type="hidden" name="next" value="{{ request.path }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">
+              <button title="Remove">&times;</button>
+            </form>
+          </span>
+        {% endfor %}
+        <a class="btn" href="{{ url_for('search') }}">Search recipes →</a>
+        <form method="post" action="{{ url_for('ingredients_clear') }}" style="display:inline">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="ghost" type="submit">Clear</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

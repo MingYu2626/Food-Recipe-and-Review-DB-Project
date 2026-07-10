@@ -1,0 +1,229 @@
+/* Food Recipe Search — minimal-but-clean stylesheet */
+
+:root {
+  --fg: #1d1f21;
+  --fg-muted: #6b7280;
+  --bg: #fbfaf6;
+  --bg-card: #ffffff;
+  --border: #e3e1da;
+  --accent: #b35c1e;          /* warm spice */
+  --accent-soft: #f6e4d2;
+  --good: #2f7a4e;
+  --link: #1d4ed8;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  margin: 0;
+  line-height: 1.5;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+header.site {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.9rem 1.25rem;
+}
+header.site .row {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1100px; margin: 0 auto;
+}
+header.site h1 {
+  margin: 0; font-size: 1.25rem; letter-spacing: 0.02em;
+}
+header.site h1 a { color: #fff; }
+header.site nav a {
+  color: #fff; margin-left: 1rem; font-weight: 500; opacity: 0.92;
+}
+header.site nav a:hover { opacity: 1; text-decoration: underline; }
+
+main {
+  max-width: 1100px;
+  margin: 1.5rem auto 4rem;
+  padding: 0 1.25rem;
+}
+
+h2 { margin: 1.5rem 0 0.75rem; font-size: 1.4rem; }
+h3 { margin: 1.25rem 0 0.5rem; font-size: 1.15rem; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.card h3 { margin-top: 0; }
+
+/* ---- Forms ---- */
+form.search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+}
+form.filters {
+  display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end;
+}
+form.filters label {
+  display: block; font-size: 0.85rem; color: var(--fg-muted);
+  margin-bottom: 0.25rem;
+}
+input[type="text"], input[type="number"], select {
+  font-size: 1rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+button, .btn {
+  background: var(--accent); color: #fff;
+  border: 1px solid var(--accent);
+  padding: 0.5rem 0.95rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button:hover, .btn:hover { background: #963f0c; }
+button.ghost, .btn.ghost {
+  background: #fff; color: var(--accent);
+}
+button.ghost:hover { background: var(--accent-soft); }
+button.danger { background: #b91c1c; border-color: #b91c1c; }
+
+.checkboxes {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1rem;
+}
+.checkboxes label {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.95rem; color: var(--fg);
+}
+
+/* ---- Cart bar ---- */
+.cart {
+  background: var(--accent-soft);
+  border: 1px solid #e7c89b;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.cart-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.15rem 0.4rem 0.15rem 0.7rem;
+  font-size: 0.9rem;
+}
+.chip form { display: inline; }
+.chip button {
+  background: transparent; color: var(--fg-muted); border: none;
+  font-size: 1rem; cursor: pointer; padding: 0 0.2rem;
+}
+.chip button:hover { color: #b91c1c; background: transparent; }
+
+/* ---- Recipe grid ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.recipe-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.recipe-card h3 {
+  font-size: 1.05rem; margin: 0 0 0.4rem;
+}
+.recipe-card .meta {
+  font-size: 0.85rem; color: var(--fg-muted);
+}
+.recipe-card .stars { color: var(--accent); font-weight: 600; }
+
+/* ---- Tables for ingredient lookup ---- */
+table.simple {
+  width: 100%; border-collapse: collapse;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+table.simple th, table.simple td {
+  text-align: left; padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+table.simple th {
+  background: #f4f1ea; font-weight: 600; font-size: 0.85rem;
+  color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em;
+}
+table.simple tr:last-child td { border-bottom: none; }
+table.simple tr:hover { background: #fffaf2; }
+
+/* ---- Recipe detail ---- */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 800px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+.steps { padding-left: 1.25rem; }
+.steps li { margin-bottom: 0.4rem; }
+.tag-pill {
+  display: inline-block;
+  background: var(--accent-soft);
+  border: 1px solid #e7c89b;
+  color: #6f3a10;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.85rem;
+  margin: 0.15rem 0.2rem 0.15rem 0;
+}
+.tag-pill.dietary {
+  background: #e2f0e7; border-color: #b7d8c1; color: #1f4d33;
+}
+.review {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+}
+.review:last-child { border-bottom: none; }
+.review .head {
+  display: flex; gap: 0.75rem; align-items: baseline;
+  font-size: 0.9rem; color: var(--fg-muted);
+}
+.review .stars { color: var(--accent); font-weight: 600; }
+
+/* ---- Pagination ---- */
+.pager { margin-top: 1rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.pager a, .pager span {
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.pager .current {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+
+.muted  { color: var(--fg-muted); font-size: 0.9rem; }
+.subtle { color: var(--fg-muted); }
+
+/* Flash messages (unused for now but ready) */
+.flash { background: #fff8e1; border: 1px solid #f3d68b; padding: 0.6rem 0.9rem;
+         border-radius: 6px; margin-bottom: 1rem; }

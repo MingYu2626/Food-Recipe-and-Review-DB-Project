@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} — Food Recipe Search{% endblock %}
+
+{% block content %}
+
+<p class="muted"><a href="{{ url_for('search') }}">← Back to search</a></p>
+
+<h2 style="margin-top:0">{{ r.name }}</h2>
+
+<div class="meta muted">
+  Submitted {{ r.submitted }} by user #{{ r.contributor_id }}
+  {% if r.minutes %} &middot; {{ r.minutes }} min total{% endif %}
+  &middot; {{ r.n_steps }} step{{ '' if r.n_steps == 1 else 's' }}
+  &middot; {{ r.n_ingredients }} ingredient{{ '' if r.n_ingredients == 1 else 's' }}
+</div>
+
+{% if review_stats and review_stats.review_count %}
+  <p>
+    <span class="stars" style="font-size:1.1rem;">
+      ★ {{ '%.2f'|format(review_stats.avg_rating|float) }}
+    </span>
+    <span class="muted"> · {{ review_stats.review_count }} review{{ '' if review_stats.review_count == 1 else 's' }}</span>
+  </p>
+{% else %}
+  <p class="muted">No reviews yet.</p>
+{% endif %}
+
+{% if tags %}
+  <div style="margin-bottom: 1rem;">
+    {% for t in tags %}
+      <span class="tag-pill {% if t.is_dietary %}dietary{% endif %}">{{ t.tag_name }}</span>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if r.description %}
+  <p>{{ r.description }}</p>
+{% endif %}
+
+<div class="detail-grid">
+
+  <!-- Left column: steps -->
+  <div>
+    <div class="card">
+      <h3 style="margin-top:0">Instructions</h3>
+      <ol class="steps">
+        {% for s in steps %}
+          <li>{{ s.instruction }}</li>
+        {% else %}
+          <li class="muted">No steps recorded.</li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Reviews</h3>
+      {% for rv in reviews %}
+        <div class="review">
+          <div class="head">
+            <span class="stars">{{ '★' * rv.rating }}{{ '☆' * (5 - rv.rating) }}</span>
+            <span>user #{{ rv.user_id }}</span>
+            <span>{{ rv.date_submitted }}</span>
+          </div>
+          {% if rv.review %}<p style="margin: 0.4rem 0 0;">{{ rv.review }}</p>{% endif %}
+        </div>
+      {% else %}
+        <p class="muted">No reviews to show.</p>
+      {% endfor %}
+
+      {% if review_stats.review_count > reviews|length %}
+        <p class="muted" style="margin-top: 0.75rem;">
+          Showing {{ reviews|length }} of {{ review_stats.review_count }} reviews.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right column: ingredients + nutrition -->
+  <aside>
+    <div class="card">
+      <h3 style="margin-top:0">Ingredients</h3>
+      <ul style="padding-left: 1.25rem; margin: 0;">
+        {% for ing in ingredients %}
+          <li>{{ ing.ingredient_name }}</li>
+        {% else %}
+          <li class="muted">No ingredients recorded.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Nutrition</h3>
+      {% if r.calories is not none %}
+        <table class="simple">
+          <tbody>
+            <tr><td>Calories</td>      <td>{{ r.calories }}</td></tr>
+            <tr><td>Total fat</td>     <td>{{ r.total_fat }} <span class="muted">% DV</span></td></tr>
+            <tr><td>Sugar</td>         <td>{{ r.sugar }} <span class="muted">% DV</span></td></tr>
+            <tr><td>Sodium</td>        <td>{{ r.sodium }} <span class="muted">% DV</span></td></tr>
+            <tr><td>Protein</td>       <td>{{ r.protein }} <span class="muted">% DV</span></td></tr>
+            <tr><td>Saturated fat</td> <td>{{ r.saturated_fat }} <span class="muted">% DV</span></td></tr>
+            <tr><td>Carbohydrates</td> <td>{{ r.carbohydrates }} <span class="muted">% DV</span></td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin-top: 0.5rem;">
+          Values besides calories are percent of Daily Value.
+        </p>
+      {% else %}
+        <p class="muted">Not available.</p>
+      {% endif %}
+    </div>
+  </aside>
+
+</div>
+
+{% endblock %}

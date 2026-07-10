@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Home — Food Recipe Search{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <h2 style="margin-top:0">Find a recipe</h2>
+  <p class="muted">
+    Search by recipe title, max cooking time, or dietary tag. To search by
+    ingredients you have on hand, head to
+    <a href="{{ url_for('ingredients') }}">Ingredients</a> and add a few
+    to your list — then come back here and hit Search.
+  </p>
+
+  <form class="filters" method="get" action="{{ url_for('search') }}">
+    <div style="flex: 2 1 280px;">
+      <label for="q">Recipe title contains</label>
+      <input id="q" type="text" name="q" placeholder="e.g. chicken alfredo">
+    </div>
+    <div>
+      <label for="max_minutes">Max minutes</label>
+      <input id="max_minutes" type="number" min="1" name="max_minutes" placeholder="any" style="width: 7rem;">
+    </div>
+    <div>
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="name">Name (A→Z)</option>
+        <option value="popularity">Popularity</option>
+        <option value="minutes">Quickest first</option>
+        <option value="newest">Newest</option>
+      </select>
+    </div>
+    <button type="submit">Search</button>
+  </form>
+
+  {% if dietary %}
+    <h3 style="margin-top: 1.25rem;">Browse by dietary tag</h3>
+    <div class="checkboxes">
+      {% for t in dietary %}
+        <a class="tag-pill dietary" href="{{ url_for('search', tag=t.tag_id) }}">
+          {{ t.tag_name }} <span class="muted">({{ t.recipe_count }})</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<h2>Popular recipes</h2>
+<p class="muted">
+  Top-rated recipes with at least 50 reviews.
+  <a href="{{ url_for('popular') }}">See more →</a>
+</p>
+
+<div class="grid">
+  {% for r in popular %}
+    <div class="recipe-card">
+      <h3><a href="{{ url_for('recipe', recipe_id=r.recipe_id) }}">{{ r.name }}</a></h3>
+      <div class="meta">
+        <span class="stars">★ {{ '%.2f'|format(r.avg_rating|float) }}</span>
+        &middot; {{ r.review_count }} reviews
+        {% if r.minutes %} &middot; {{ r.minutes }} min{% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">No popular recipes yet — load more reviews to see this fill in.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

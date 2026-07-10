@@ -1,0 +1,6 @@
+pandas>=1.5
+# psycopg2-binary ships pre-built wheels on Windows/macOS/Linux — no
+# C compiler or libpq-dev install required.
+psycopg2-binary>=2.9
+# Web app (used by /run.py + /app/)
+flask>=2.3

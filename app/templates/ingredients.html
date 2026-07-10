@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Ingredients — Food Recipe Search{% endblock %}
+
+{% block content %}
+
+<h2>Add ingredients to your list</h2>
+<p class="muted">
+  Click <em>Add</em> next to any ingredient. When you're ready, hit
+  <em>Search recipes</em> in the bar above to find recipes that contain
+  every ingredient on your list.
+</p>
+
+<div class="card">
+  <form class="filters" method="get" action="{{ url_for('ingredients') }}">
+    <div style="flex: 1 1 300px;">
+      <label for="q">Filter ingredients</label>
+      <input id="q" type="text" name="q" value="{{ q or '' }}"
+             placeholder="e.g. chicken, garlic, basil">
+    </div>
+    <button type="submit">Filter</button>
+    {% if q %}
+      <a class="btn ghost" href="{{ url_for('ingredients') }}">Clear filter</a>
+    {% endif %}
+  </form>
+</div>
+
+<table class="simple">
+  <thead>
+    <tr>
+      <th>Ingredient</th>
+      <th style="width: 9rem;">In recipes</th>
+      <th style="width: 7rem;"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for it in items %}
+      <tr>
+        <td>{{ it.ingredient_name }}</td>
+        <td class="subtle">{{ it.recipe_count }}</td>
+        <td>
+          {% if it.ingredient_id in cart_items|map(attribute='ingredient_id')|list %}
+            <span class="muted">In list</span>
+          {% else %}
+            <form method="post" action="{{ url_for('ingredients_add') }}">
+              <input type="hidden" name="ingredient_id" value="{{ it.ingredient_id }}">
+              <input type="hidden" name="q" value="{{ q or '' }}">
+              <input type="hidden" name="next" value="{{ url_for('ingredients', q=q or '') }}">
+              <button class="ghost" type="submit">Add</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">No ingredients matched your filter.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if items|length == 200 %}
+  <p class="muted" style="margin-top: 0.75rem;">
+    Showing the top 200 by usage. Use the filter to narrow down further.
+  </p>
+{% endif %}
+
+{% endblock %}

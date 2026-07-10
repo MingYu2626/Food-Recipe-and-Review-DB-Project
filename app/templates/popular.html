@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Popular recipes — Food Recipe Search{% endblock %}
+
+{% block content %}
+
+<h2>Popular recipes</h2>
+<p class="muted">
+  Top-rated recipes ranked by average rating, then review count.
+</p>
+
+<div class="card">
+  <form class="filters" method="get" action="{{ url_for('popular') }}">
+    <div>
+      <label for="min_reviews">Minimum reviews</label>
+      <input id="min_reviews" type="number" min="1" name="min_reviews"
+             value="{{ min_reviews }}" style="width: 7rem;">
+    </div>
+    <button type="submit">Update</button>
+  </form>
+</div>
+
+<div class="grid">
+  {% for r in rows %}
+    <div class="recipe-card">
+      <h3><a href="{{ url_for('recipe', recipe_id=r.recipe_id) }}">{{ r.name }}</a></h3>
+      <div class="meta">
+        <span class="stars">★ {{ '%.2f'|format(r.avg_rating|float) }}</span>
+        &middot; {{ r.review_count }} reviews
+        {% if r.minutes %} &middot; {{ r.minutes }} min{% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">
+      No recipes meet that threshold. Try lowering the minimum reviews.
+    </p>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Search results — Food Recipe Search{% endblock %}
+
+{% block content %}
+
+<h2>Search</h2>
+
+<div class="card">
+  <form class="filters" method="get" action="{{ url_for('search') }}">
+    <div style="flex: 2 1 260px;">
+      <label for="q">Recipe title contains</label>
+      <input id="q" type="text" name="q" value="{{ title or '' }}"
+             placeholder="e.g. chicken alfredo">
+    </div>
+    <div>
+      <label for="max_minutes">Max minutes</label>
+      <input id="max_minutes" type="number" min="1" name="max_minutes"
+             value="{{ max_minutes or '' }}" placeholder="any" style="width: 7rem;">
+    </div>
+    <div>
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="name"       {% if sort=="name"       %}selected{% endif %}>Name (A→Z)</option>
+        <option value="popularity" {% if sort=="popularity" %}selected{% endif %}>Popularity</option>
+        <option value="minutes"    {% if sort=="minutes"    %}selected{% endif %}>Quickest first</option>
+        <option value="newest"     {% if sort=="newest"     %}selected{% endif %}>Newest</option>
+      </select>
+    </div>
+    <button type="submit">Search</button>
+
+    {% if dietary_tags %}
+      <div style="flex-basis: 100%; margin-top: 0.5rem;">
+        <label>Dietary filters (must match all checked)</label>
+        <div class="checkboxes">
+          {% for t in dietary_tags %}
+            <label>
+              <input type="checkbox" name="tag" value="{{ t.tag_id }}"
+                     {% if t.tag_id in tag_ids %}checked{% endif %}>
+              {{ t.tag_name }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </form>
+</div>
+
+<p class="muted">
+  {{ total }} recipe{{ '' if total == 1 else 's' }} matched.
+  {% if cart_size %}
+    Filtered by your ingredient list ({{ cart_size }} item{{ '' if cart_size==1 else 's' }}).
+  {% endif %}
+</p>
+
+<div class="grid">
+  {% for r in rows %}
+    <div class="recipe-card">
+      <h3><a href="{{ url_for('recipe', recipe_id=r.recipe_id) }}">{{ r.name }}</a></h3>
+      <div class="meta">
+        {% if r.minutes %}{{ r.minutes }} min &middot; {% endif %}
+        {{ r.n_ingredients }} ingredient{{ '' if r.n_ingredients==1 else 's' }} &middot;
+        {{ r.n_steps }} step{{ '' if r.n_steps==1 else 's' }}
+        {% if r.avg_rating is defined %}
+          <br><span class="stars">★ {{ '%.2f'|format(r.avg_rating|float) }}</span>
+          &middot; {{ r.review_count }} review{{ '' if r.review_count==1 else 's' }}
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">No recipes matched. Try removing a filter.</p>
+  {% endfor %}
+</div>
+
+{# Pagination — keep all current filters, swap only the `page` arg. #}
+{% set last_page = ((total - 1) // per_page) + 1 if total else 1 %}
+{% if last_page > 1 %}
+  {% set qs_args = request.args.to_dict(flat=False) %}
+  {% set _ = qs_args.pop('page', None) %}
+  <div class="pager">
+    {% if page > 1 %}
+      <a href="{{ url_for('search', page=page-1, **qs_args) }}">← Prev</a>
+    {% endif %}
+    <span class="current">Page {{ page }} of {{ last_page }}</span>
+    {% if page < last_page %}
+      <a href="{{ url_for('search', page=page+1, **qs_args) }}">Next →</a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}
