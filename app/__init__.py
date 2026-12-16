@@ -30,24 +30,41 @@ DB_CONFIG = PROJECT_ROOT / "db" / "config.ini"
 # DB helpers (per-request connection, opened lazily, closed on teardown)
 # ---------------------------------------------------------------------------
 def _read_db_config() -> dict:
+    """
+    DB settings come from environment variables first (DB_HOST, DB_PORT,
+    DB_USER, DB_PASSWORD, DB_NAME), which is how the Kubernetes deployment
+    configures the app, then from db/config.ini for local development.
+    """
     cfg = configparser.ConfigParser(inline_comment_prefixes=(";", "#"))
     cfg.read(DB_CONFIG)
     section = "postgres" if cfg.has_section("postgres") else "mariadb"
+
+    def setting(env: str, key: str, fallback: str | None = None) -> str:
+        value = os.environ.get(env)
+        if value:
+            return value
+        if cfg.has_option(section, key):
+            return cfg.get(section, key)
+        if fallback is None:
+            raise RuntimeError(
+                f"Database setting missing: set {env} or add '{key}' "
+                f"to [{section}] in {DB_CONFIG}"
+            )
+        return fallback
+
     return {
-        "host":     cfg.get(section, "host", fallback="127.0.0.1"),
-        "port":     cfg.getint(section, "port", fallback=5432),
-        "user":     cfg.get(section, "user"),
-        "password": cfg.get(section, "password"),
-        "dbname":   cfg.get(section, "database", fallback="food_recipe_db"),
+        "host":     setting("DB_HOST", "host", "127.0.0.1"),
+        "port":     int(setting("DB_PORT", "port", "5432")),
+        "user":     setting("DB_USER", "user"),
+        "password": setting("DB_PASSWORD", "password"),
+        "dbname":   setting("DB_NAME", "database", "food_recipe_db"),
     }
 
 
 def get_db():
     """Return a request-scoped psycopg2 connection."""
     if "db" not in g:
-        cfg = _read_db_config()
-        cfg["host"] = os.environ.get("DB_HOST", cfg["host"])
-        g.db = psycopg2.connect(**cfg)
+        g.db = psycopg2.connect(**_read_db_config())
     return g.db
 
 

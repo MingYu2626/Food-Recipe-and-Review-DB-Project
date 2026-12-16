@@ -1,0 +1,19 @@
+# Keep the web image small: it needs only the code, not the data or tooling.
+.git
+.venv
+.vscode
+.DS_Store
+**/__pycache__
+k8s
+
+# Raw data and documents (the data lives in PostgreSQL, not the image)
+*.csv
+*.xlsx
+*.pkl
+*.docx
+*.pdf
+*.dump
+*.sql.gz
+
+# Real credentials come from a Kubernetes Secret, never the image
+db/config.ini
