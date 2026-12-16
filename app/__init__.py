@@ -45,7 +45,9 @@ def _read_db_config() -> dict:
 def get_db():
     """Return a request-scoped psycopg2 connection."""
     if "db" not in g:
-        g.db = psycopg2.connect(**_read_db_config())
+        cfg = _read_db_config()
+        cfg["host"] = os.environ.get("DB_HOST", cfg["host"])
+        g.db = psycopg2.connect(**cfg)
     return g.db
 
 

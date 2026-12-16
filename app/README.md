@@ -19,9 +19,9 @@ no DB round-trip, persists for the browser session.
 From the project root (the folder containing `db/` and this `app/` folder):
 
 ```bash
-$ pip install -r db/requirements.txt
+$ pip install -r requirements.txt
 $ python3 run.py
- * Running on http://127.0.0.1:5000
+ * Running on http://127.0.0.1:8000
 ```
 
 Open <http://127.0.0.1:5000> in your browser.
