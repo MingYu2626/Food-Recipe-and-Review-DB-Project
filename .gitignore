@@ -6,5 +6,6 @@ __pycache__/
 *.csv
 *.xlsx
 .venv/
-.vscode/*.dump
+.vscode/
+*.dump
 *.sql.gz
